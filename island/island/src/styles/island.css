@@ -1,0 +1,102 @@
+:root { --bg: #0b0b0e; --fg: #f2f2f5; --fg-rgb: 242 242 245; --accent: #7c8cff; --accent-rgb: 124 140 255; color-scheme: dark; }
+:root[data-theme="light"] { --bg: #f4f4f7; --fg: #15151a; --fg-rgb: 21 21 26; color-scheme: light; }
+html, body, #root { margin: 0; height: 100%; background: transparent; overflow: hidden; font: 13px "Segoe UI Variable", "Segoe UI", sans-serif; color: var(--fg); }
+
+.stage { width: 100%; height: 100%; display: flex; justify-content: center; align-items: flex-start; padding-top: 8px; box-sizing: border-box; }
+
+/* Остров: габариты фиксированы (expanded). Раскрытие = transform: scale (GPU), без layout. */
+.island { position: relative; width: 600px; height: 320px; transform-origin: 50% 0; transition: transform .45s cubic-bezier(.2,.9,.25,1.1), opacity .2s; }
+.island[data-anim="1"] { will-change: transform; }   /* will-change только во время анимации */
+.island .bg { position: absolute; inset: 0; border-radius: 26px; background: var(--bg); box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+
+.island.capsule  { transform: scale(0.2, 0.08125); }          /* 120×26 от 600×320 */
+.island.expanded { transform: none; }
+.island.hidden   { transform: translate3d(0,-60px,0) scale(0.2, 0.08125); opacity: 0; pointer-events: none; }
+
+/* Контент капсулы лежит поверх и не искажается: он вынесен из масштабируемого слоя через обратный scale */
+.capsule { position: absolute; top: 0; left: 50%; display: flex; gap: 8px; align-items: center; height: 320px; padding: 0 12px;
+  white-space: nowrap; transform: translate3d(-50%,0,0); transform-origin: 50% 0; max-width: 116px; overflow: hidden; }
+.island.capsule .capsule { transform: translate3d(-50%,0,0) scale(5, 12.3077); height: 26px; }
+.island.expanded .capsule { opacity: 0; pointer-events: none; }
+
+.content { position: absolute; inset: 0; padding: 10px 14px; opacity: 0; animation: in .25s .15s forwards; }
+@keyframes in { to { opacity: 1; } }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.tabs button, .tile, .controls button { background: rgb(var(--fg-rgb) / .07); border: 0; color: inherit; border-radius: 10px; padding: 6px 10px; cursor: pointer; }
+.tabs button.on { background: var(--accent); }
+
+.home { display: grid; gap: 10px; }
+.home.with-player { grid-template-columns: 1.4fr 1fr; }
+.home.no-player { grid-template-columns: 1fr; }
+.grid { display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); gap: 6px; align-content: start; }
+
+
+.chat textarea { width: 100%; resize: none; background: transparent; border: 0; color: inherit; outline: none; }
+.weather { display: grid; grid-template-columns: 160px 1fr; gap: 10px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.arrow { display: block; width: 2px; height: 18px; background: var(--accent); }
+
+/* Плеер */
+.player { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.coverwrap { position: relative; width: 96px; height: 130px; }
+.cover { width: 96px; height: 96px; border-radius: 14px; background: linear-gradient(135deg,#f6a,#48f) center/cover; }
+.cover.reflect { position: absolute; top: 98px; opacity: .28; filter: blur(3px); height: 32px; background-position: center bottom;
+  transform: scaleY(-1); -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+.meta b, .meta small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lyrics .line { opacity: .35; font-size: 11px; min-height: 14px; transition: opacity .25s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lyrics .line.cur { opacity: 1; color: var(--accent); font-size: 12px; }
+
+/* Динамический край: полосы торчат за нижней границей острова */
+.edgeviz { position: absolute; left: 24px; right: 24px; bottom: -7px; height: 8px; display: flex; gap: 10px; justify-content: space-between; pointer-events: none; }
+.edgeviz i { flex: 1; height: 8px; background: var(--bg); border-radius: 0 0 8px 8px; transform-origin: 50% 0; }
+
+/* Мост терминала */
+.bridge { background: rgb(var(--fg-rgb) / .08); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; display: grid; gap: 4px; }
+.bridge code { font-size: 11px; opacity: .8; white-space: pre-wrap; max-height: 40px; overflow: hidden; }
+.bridge button { background: rgb(var(--fg-rgb) / .1); color: inherit; border: 0; border-radius: 8px; padding: 4px 10px; margin-right: 6px; cursor: pointer; }
+.bridge .ok { background: var(--accent); }
+.badge { background: var(--accent); border-radius: 8px; padding: 0 5px; font-size: 10px; }
+
+/* Таймер сработал: остров «ощетинивается» */
+.island.alarm .bg { animation: bristle .14s infinite alternate; outline: 2px dashed var(--accent); outline-offset: 3px; }
+@keyframes bristle { from { transform: scale(1) rotate(-.3deg); } to { transform: scale(1.015) rotate(.3deg); } }
+.tools .notes { width: 100%; height: 150px; background: rgb(var(--fg-rgb) / .05); border: 0; border-radius: 10px; color: inherit; padding: 8px; resize: none; }
+
+/* Персонажи */
+.char { position: relative; display: flex; align-items: center; gap: var(--gap, 5px); height: 20px; flex: none; }
+.char .eye { width: var(--w); height: var(--h); background: var(--bg-eye, var(--cbg)); display: block; position: relative; flex: none; border-radius: 50%; }
+.char[data-shape="square"] .eye { border-radius: 3px; }
+.char[data-shape="pill"] .eye { border-radius: 8px; }
+.char[data-shape="half"] .eye { border-radius: 50% 50% 8px 8px / 60% 60% 10% 10%; }
+.char .eye b { position: absolute; left: 50%; top: 50%; width: var(--ps); height: var(--ps); margin: calc(var(--ps) / -2) 0 0 calc(var(--ps) / -2);
+  border-radius: 50%; background: var(--pbg); transform: translate3d(var(--px, 0), var(--py, 0), 0); }
+.char[data-pupil="none"] .eye b { display: none; }
+.char[data-pupil="cross"] .eye b { border-radius: 1px; clip-path: polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%); }
+.char .eye.glyph { width: auto; height: auto; background: none; font-size: var(--h); line-height: 1; color: var(--cbg); transform: translate3d(var(--px, 0), var(--py, 0), 0); }
+
+.char[data-acc="ears"]::before, .char[data-acc="ears"]::after { content: ""; position: absolute; top: -6px; border: 4px solid transparent; border-bottom: 7px solid var(--cbg); border-top: 0; }
+.char[data-acc="ears"]::before { left: -3px; } .char[data-acc="ears"]::after { right: -3px; }
+.char[data-acc="antenna"]::before { content: ""; position: absolute; left: 50%; top: -7px; width: 2px; height: 6px; background: var(--cbg); }
+.char[data-acc="antenna"]::after { content: ""; position: absolute; left: calc(50% - 2px); top: -9px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.char[data-acc="brows"]::before, .char[data-acc="angry"]::before, .char[data-acc="sad"]::before { content: ""; position: absolute; left: 0; width: 42%; top: -4px; height: 2px; background: var(--cbg); border-radius: 2px; }
+.char[data-acc="angry"]::after, .char[data-acc="sad"]::after { content: ""; position: absolute; right: 0; width: 42%; top: -4px; height: 2px; background: var(--cbg); border-radius: 2px; }
+.char[data-acc="angry"]::before { transform: rotate(20deg); } .char[data-acc="angry"]::after { transform: rotate(-20deg); }
+.char[data-acc="sad"]::before { transform: rotate(-20deg); } .char[data-acc="sad"]::after { transform: rotate(20deg); }
+.char[data-acc="blush"]::before, .char[data-acc="blush"]::after { content: ""; position: absolute; bottom: -4px; width: 5px; height: 3px; border-radius: 50%; background: #ff8fa3; opacity: .8; }
+.char[data-acc="blush"]::before { left: 0; } .char[data-acc="blush"]::after { right: 0; }
+.char[data-acc="glasses"] .eye { box-shadow: 0 0 0 2px var(--accent); }
+.char[data-acc="ninja"]::before { content: ""; position: absolute; left: -6px; right: -6px; top: 3px; bottom: 3px; background: var(--accent); border-radius: 4px; z-index: -1; }
+.char[data-acc="sleepy"] .eye::after { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 50%; background: var(--bg); border-radius: 50% 50% 0 0; }
+.char[data-acc="bulb"]::before { content: ""; position: absolute; left: calc(50% - 3px); top: -7px; width: 6px; height: 6px; border-radius: 50%; background: #ffe066; box-shadow: 0 0 6px #ffe066; }
+.char[data-acc="tentacles"]::after { content: "~ ~ ~"; position: absolute; left: 0; right: 0; bottom: -9px; text-align: center; font-size: 8px; line-height: 6px; color: var(--cbg); letter-spacing: 1px; }
+
+.char.think .eye { animation: think 1.2s infinite alternate ease-in-out; }
+.char.alarm .eye { animation: shake .12s infinite alternate; }
+@keyframes think { to { transform: translate3d(0, -2px, 0) scaleY(.7); } }
+@keyframes shake { from { transform: scale(1.5); } to { transform: scale(1.5) translate3d(1px, 0, 0); } }
+
+.capsule .clock, .capsule .temp { font-size: 11px; } .toast { overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+.recdot { width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.recstop { background: #ff3b30; color: #fff; border: 0; border-radius: 8px; padding: 0 8px; font-size: 10px; cursor: pointer; }
+.content section { max-height: 262px; overflow: auto; scrollbar-width: thin; }
